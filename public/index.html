@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0d0f">
+<meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Lexicon">
+<meta name="apple-mobile-web-app-title" content="Ventera">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
-<title>Lexicon</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preload" href="fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<title>Ventera</title>
 <style>
 :root{
-  --bg:#0d0d0f; --surface:#141417; --line:rgba(255,255,255,.09);
-  --ink:#e9e6df; --dim:#8c8982; --faint:#55534f;
-  --accent:#cdb892; --good:#9bbf9b; --bad:#c98b86;
-  /* Swap these two lines when you pick your own font */
-  --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --sans:'Inter', -apple-system, system-ui, 'Segoe UI', sans-serif;
+  --bg:#09090b; --surface:rgba(24,18,26,.70); --line:rgba(238,228,214,.11);
+  --ink:#efe9e1; --dim:#9d9792; --faint:#5f5a5b;
+  --accent:#d8b56d; --accent-ink:#1b1206; --good:#a7cfa6; --bad:#e8847e;
+  --wine:#7a141e; --indigo:#2c2aa0;
+  --serif:'Instrument Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --sans:'Manrope', -apple-system, system-ui, 'Segoe UI', sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased}
@@ -114,12 +114,52 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
 .sh-title{font-family:var(--serif);font-size:26px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#0d0d0f;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.on{opacity:1}
+
+/* ---------- Ventera: wine + indigo halftone sky, gold stars ---------- */
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-var.woff2) format('woff2')}
+html{background:var(--bg)}
+body{background:
+  radial-gradient(95% 46% at 50% -10%, rgba(122,20,30,.58), transparent 72%),
+  radial-gradient(75% 42% at 108% 104%, rgba(44,42,160,.42), transparent 72%),
+  radial-gradient(55% 32% at -12% 58%, rgba(96,16,26,.24), transparent 72%),
+  var(--bg);
+  background-attachment:fixed}
+body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0}
+body::before{background-image:radial-gradient(circle at center, rgba(239,233,225,.20) 0 1px, transparent 1.7px);background-size:7px 7px;
+  -webkit-mask-image:radial-gradient(75% 34% at 100% 0%, #000, transparent);mask-image:radial-gradient(75% 34% at 100% 0%, #000, transparent)}
+body::after{background-image:radial-gradient(circle at center, rgba(130,130,255,.24) 0 1px, transparent 1.7px);background-size:7px 7px;
+  -webkit-mask-image:radial-gradient(70% 30% at 0% 100%, #000, transparent);mask-image:radial-gradient(70% 30% at 0% 100%, #000, transparent)}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#sky use{fill:#d8b56d;opacity:.38}
+#sky .tw{animation:tw 5s ease-in-out infinite}
+#sky .tw.b{animation-delay:-1.7s;animation-duration:6.5s}
+#sky .tw.c{animation-delay:-3.1s;animation-duration:4.2s}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.62}}
+@media (prefers-reduced-motion:reduce){#sky .tw{animation:none}}
+#app{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:.005em;line-height:1}
+.brand .mark{height:25px;width:auto;fill:var(--ink);flex:none}
+#tabs{background:rgba(9,9,11,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top-color:rgba(216,181,109,.16)}
+.card,.mode{background:var(--surface);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card{border-color:rgba(216,181,109,.2)}
+.mode:active,.mode:hover{border-color:rgba(216,181,109,.55)}
+.opt:active{border-color:rgba(216,181,109,.5)}
+.panel{background:rgba(15,12,17,.97);border-top-color:rgba(216,181,109,.24)}
+.list{border-left-color:rgba(216,181,109,.3)}
+.btn{color:var(--accent-ink)}
+.btn:not(.ghost){background:linear-gradient(180deg,#e8cb88,#cfa95a);border-color:#cfa95a}
+.btn.ghost{color:var(--ink)}
+.btn.ghost.danger{color:var(--bad)}
+#toast{color:#09090b}
 </style>
 </head>
 <body>
+<svg id="sky" aria-hidden="true" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><symbol id="st" viewBox="-1 -1 2 2"><path d="M0 -1L.09 -.09L.55 0L.09 .09L0 1L-.09 .09L-.55 0L-.09 -.09Z"/><path transform="rotate(45) scale(.46)" d="M0 -1L.09 -.09L.55 0L.09 .09L0 1L-.09 .09L-.55 0L-.09 -.09Z"/></symbol></defs><use href="#st" class="tw" x="357.0" y="315.0" width="30" height="30"/><use href="#st" class="" x="330.0" y="128.0" width="44" height="44"/><use href="#st" class="tw b" x="341.0" y="251.0" width="22" height="22"/><use href="#st" class="tw c" x="17.0" y="379.0" width="26" height="26"/><use href="#st" class="tw" x="277.0" y="499.0" width="42" height="42"/><use href="#st" class="tw b" x="69.0" y="675.0" width="30" height="30"/><use href="#st" class="tw c" x="188.0" y="26.0" width="16" height="16"/><use href="#st" class="" x="163.0" y="605.0" width="14" height="14"/><use href="#st" class="tw b" x="363.0" y="631.0" width="18" height="18"/></svg>
 <div id="app">
   <header>
-    <div class="brand">Lex<i>i</i>con</div>
+    <div class="brand"><svg class="mark" viewBox="0 0 242.5 298.25" aria-hidden="true"><path d="M95.00 110.25 L82.25 123.50 L74.25 130.50 L62.75 139.25 L50.25 147.25 L40.50 152.50 L24.75 159.50 L9.75 164.50 L0.00 167.00 L15.50 171.25 L26.75 175.25 L46.00 184.50 L57.00 191.25 L69.50 200.50 L78.00 208.00 L86.00 216.00 L99.50 232.50 L105.50 241.50 L111.50 252.00 L117.50 264.75 L120.50 272.50 L125.25 288.25 L127.00 297.50 L127.75 298.25 L131.50 278.75 L138.25 258.00 L146.50 240.25 L153.50 228.25 L160.00 219.00 L160.00 218.25 L146.00 209.25 L136.50 201.50 L125.50 190.25 L119.50 182.75 L114.25 175.00 L107.50 162.75 L101.25 147.00 L97.50 131.50 L96.25 122.50 L95.75 110.25 Z M111.00 0.00 L109.50 9.25 L106.50 21.75 L103.25 32.25 L99.25 42.75 L90.50 60.75 L85.25 69.50 L79.50 77.50 L79.50 78.50 L88.00 83.75 L95.50 89.25 L107.00 99.50 L117.75 112.00 L125.50 123.50 L133.25 139.00 L138.25 153.50 L141.50 169.25 L142.50 180.75 L142.50 188.00 L143.00 188.25 L153.00 177.50 L166.50 165.50 L177.25 157.50 L190.00 149.50 L202.00 143.25 L213.00 138.50 L228.50 133.25 L242.50 129.75 L224.25 125.25 L212.75 121.25 L199.75 115.50 L188.75 109.50 L176.50 101.50 L162.00 89.75 L151.50 79.25 L143.25 69.50 L135.25 58.50 L129.25 48.75 L123.25 37.00 L118.25 25.00 L113.25 9.00 L112.00 2.00 Z"/></svg><span>Ventera</span></div>
     <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <main id="main"></main>
@@ -143,6 +183,7 @@ const now = () => Date.now();
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- storage ---------- */
+// storage keys keep their original names so existing words carry over
 const LS = 'lexicon.v1', LSS = 'lexicon.settings.v1';
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -377,8 +418,8 @@ function qSent(c, box) {
     } catch (e) {
       const why = e.code === 'nopw' ? 'Add your password in Settings to switch on AI feedback.'
         : e.code === 401 ? 'That password didn’t match — check Settings.'
-        : 'Couldn’t reach the AI checker right now.';
-      $('#res').innerHTML = `<div class="verdict"><p>${why} Mark it yourself:</p></div>`;
+        : 'The AI checker hit a problem' + (e.detail ? ' (' + e.detail + ')' : ' — it may be offline') + '.';
+      $('#res').innerHTML = `<div class="verdict"><p>${esc(why)} Mark it yourself:</p></div>`;
       $('#act').innerHTML = '<button class="btn ghost" id="m0">Not sure</button><button class="btn" id="m1">Used it right</button>';
       $('#m0').onclick = () => { record(c.it, 'wrong'); next(); };
       $('#m1').onclick = () => { record(c.it, 'right'); quiz.right++; next(); };
@@ -407,7 +448,10 @@ async function api(name, body) {
     body: JSON.stringify(body),
   });
   if (r.status === 401) { const e = new Error('auth'); e.code = 401; throw e; }
-  if (!r.ok) throw new Error('http ' + r.status);
+  if (!r.ok) {
+    let m = ''; try { m = String((await r.json()).error || ''); } catch {}
+    const e = new Error(m || ('http ' + r.status)); e.code = r.status; e.detail = m; throw e;
+  }
   return r.json();
 }
 
@@ -445,7 +489,7 @@ function settingsSheet() {
   openSheet(`
     <div class="sh-title">Settings</div>
     <label>Password</label>
-    <input id="pw" class="line" type="password" placeholder="Your Lexicon password" value="${esc(cfg.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="pw" class="line" type="password" placeholder="Your Ventera password" value="${esc(cfg.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="note" id="syncmsg">${esc(syncMsg || (signedIn ? 'Ready to sync.' : 'Needed for cloud sync and AI sentence feedback.'))}</p>
     <div class="row"><button class="btn" id="sn">Save &amp; sync</button></div>
     <label>Your words</label>
@@ -458,7 +502,7 @@ function settingsSheet() {
 
   $('#bk').onclick = () => {
     const blob = new Blob([JSON.stringify(live(), null, 1)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lexicon-backup.json'; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ventera-backup.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
 
