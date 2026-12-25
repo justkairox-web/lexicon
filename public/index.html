@@ -413,7 +413,7 @@ function qSent(c, box) {
       record(c.it, v === 'correct' ? 'right' : v === 'wrong' ? 'wrong' : 'close');
       if (v === 'correct') quiz.right++;
       $('#sent').readOnly = true;
-      $('#res').innerHTML = `<div class="verdict ${v}"><div class="vt">${{ correct: 'Nailed it', almost: 'Close', wrong: 'Not quite' }[v]}</div><p>${esc(r.feedback)}</p>${r.better ? `<p class="ex">${esc(r.better)}</p>` : ''}</div>`;
+      $('#res').innerHTML = `<div class="verdict ${v}"><div class="vt">${{ correct: 'Nailed it', almost: 'Close', wrong: 'Not quite' }[v]}</div><p>${esc(r.feedback)}</p>${r.meaning ? `<p><b>Meaning:</b> ${esc(r.meaning)}</p>` : ''}${r.better ? `<p class="ex">${esc(r.better)}</p>` : ''}</div>`;
       finish();
     } catch (e) {
       const why = e.code === 'nopw' ? 'Add your password in Settings to switch on AI feedback.'
