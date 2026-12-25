@@ -6,7 +6,7 @@ Dark, minimal, phone-first: deep wine and indigo halftone sky with gold stars.
 
 - `public/` the app (index.html, service worker, manifest, icons, bundled fonts)
 - `api/dict_sync.py` cloud sync through Upstash Redis
-- `api/dict_check.py` AI sentence checker (Gemini). It tries your `GEMINI_MODEL` first, then a short fallback list,
+- `api/dict_check.py` AI sentence checker (Nvidia). It tries your `NVIDIA_MODEL` first, then a short fallback list,
   and the app shows the real error if every model fails.
 
 ## Environment variables (Vercel > Settings > Environment Variables)
@@ -14,11 +14,11 @@ Dark, minimal, phone-first: deep wine and indigo halftone sky with gold stars.
 | Name | What it is |
 |---|---|
 | `JARVIS_PASSWORD` | The password you type into the app's Settings |
-| `GEMINI_API_KEY` | Your Google AI Studio key (powers sentence feedback). Needs the Production environment ticked, and Preview too if you test on previews |
+| `NVIDIA_API_KEY` | Your build.nvidia.com key (powers sentence feedback). Needs the Production environment ticked, and Preview too if you test on previews |
 | `KV_REST_API_URL` | Upstash Redis REST URL |
 | `KV_REST_API_TOKEN` | Upstash Redis REST token |
 
-Optional: `GEMINI_MODEL` to choose the model tried first.
+Optional: `NVIDIA_MODEL` to choose the model tried first.
 
 ## Notes
 

@@ -1,5 +1,5 @@
 // Ventera service worker: makes the app open instantly and work offline.
-const CACHE = 'ventera-v1';
+const CACHE = 'ventera-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'logo.svg', 'favicon.svg', 'favicon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/manrope-var.woff2', 'fonts/instrument-serif.woff2', 'fonts/instrument-serif-italic.woff2'];
 
