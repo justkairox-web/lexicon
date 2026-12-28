@@ -54,6 +54,8 @@ def call(model, key, word, meaning, sentence, timeout):
         # generous limit: reasoning models spend part of it on thinking before they answer
         "max_tokens": 4096,
         "temperature": 0.2,
+        # thinking off: with it on, models ran past the timeout before answering
+        "chat_template_kwargs": {"enable_thinking": False},
     }
     req = urllib.request.Request(
         "https://integrate.api.nvidia.com/v1/chat/completions",
