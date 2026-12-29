@@ -68,6 +68,10 @@ label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.danger{color:var(--bad)}
 .btn.wide{width:100%;margin-top:24px}
+.voice{display:flex;gap:12px;margin-top:14px}
+.voice .btn{flex:1;padding:13px 10px}
+#mic.on{border-color:var(--accent);color:var(--accent)}
+#qnote:empty{display:none}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:12px;margin-top:24px}
 .row .btn{flex:1}
@@ -225,7 +229,7 @@ const sheetOpen = () => $('#sheet').classList.contains('open');
 $('#scrim').onclick = closeSheet;
 
 /* ---------- navigation ---------- */
-function setView(v) { quiz = null; view = v; render(); $('#main').scrollTop = 0; }
+function setView(v) { stopListening(); quiz = null; view = v; render(); $('#main').scrollTop = 0; }
 function render() {
   $('#app').classList.toggle('inquiz', !!quiz);
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
@@ -295,17 +299,85 @@ function viewAdd() {
     <section class="pad">
       <div class="meta">New word</div>
       <input id="nw" class="line serif big" placeholder="word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <div class="voice">
+        ${Speech ? '<button class="btn ghost" id="mic">Speak word</button>' : ''}
+        <button class="btn ghost" id="ask">Ask Quill</button>
+      </div>
+      <p class="note" id="qnote" aria-live="polite"></p>
       <textarea id="nm" class="line" rows="4" placeholder="Meaning — optional, you can add it later"></textarea>
       <button id="save" class="btn wide">Save word</button>
       ${recent.length ? `<div class="meta gap">Recently added</div>
       <ul class="list tight">${recent.map(i => `<li style="cursor:default"><div class="w">${esc(i.w)}</div><div class="m${i.m ? '' : ' none'}">${i.m ? esc(i.m) : 'no meaning yet'}</div></li>`).join('')}</ul>` : ''}
     </section>`;
   $('#nw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#nm').focus(); } });
+  wireQuill();
   $('#save').onclick = () => {
+    stopListening();
     const r = addWord($('#nw').value, $('#nm').value);
     if (r === 'empty') { toast('Type a word first'); return; }
     toast({ added: 'Saved', filled: 'Meaning added', dupe: 'Already in your dictionary' }[r]);
     if (r !== 'dupe') { viewAdd(); $('#nw').focus(); }
+  };
+}
+
+/* ---------- Quill: voice capture + meaning lookup ---------- */
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function stopListening() { if (rec) { const r = rec; rec = null; r.onresult = r.onerror = r.onend = null; r.abort(); } }
+
+function wireQuill() {
+  const word = $('#nw'), mean = $('#nm'), note = $('#qnote'), askBtn = $('#ask'), mic = $('#mic');
+  let filled = '', turn = 0;                   // filled = the meaning Quill wrote, safe to replace
+  const dropFilled = () => { if (filled && mean.value === filled) mean.value = ''; filled = ''; };
+  word.addEventListener('input', () => { turn++; dropFilled(); note.textContent = ''; askBtn.disabled = false; });
+
+  async function look() {
+    const w = word.value.trim();
+    if (!w) { toast('Type or say a word first'); return; }
+    if (!cfg.pw) { note.textContent = 'Add your password in Settings so Quill can look words up.'; return; }
+    const mine = ++turn;
+    const stale = () => mine !== turn || !word.isConnected;
+    askBtn.disabled = true; note.textContent = 'Quill is looking it up…';
+    try {
+      const r = await api('dict_check', { mode: 'lookup', word: w });
+      if (stale()) return;
+      if (!r.meaning) { note.textContent = 'Quill doesn’t know that word. Check the spelling.'; }
+      else {
+        if (r.word) word.value = r.word;
+        dropFilled();
+        const text = (r.pos ? '(' + r.pos + ') ' : '') + r.meaning;
+        if (!mean.value.trim()) { mean.value = filled = text; note.textContent = (r.example ? 'e.g. ' + r.example + ' ' : '') + 'Check it, then save.'; }
+        else note.textContent = 'Quill says: ' + text + ' (your text was kept)';
+      }
+    } catch (e) {
+      if (stale()) return;
+      note.textContent = e.code === 401 ? 'That password didn’t match. Check Settings.'
+        : 'Quill hit a problem' + (e.detail ? ' (' + e.detail + ')' : '') + '. You can still type the meaning.';
+    }
+    askBtn.disabled = false;
+  }
+  askBtn.onclick = look;
+
+  if (!mic) return;
+  const idle = () => { mic.classList.remove('on'); mic.textContent = 'Speak word'; };
+  mic.onclick = () => {
+    if (rec) { stopListening(); idle(); return; }
+    rec = new Speech();
+    rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
+    rec.onresult = e => {
+      if (!word.isConnected) return;
+      const said = e.results[0][0].transcript.trim().replace(/[.?!,]+$/, '').toLowerCase();
+      if (!said) return;
+      turn++; dropFilled(); askBtn.disabled = false;
+      word.value = said; look();
+    };
+    rec.onerror = e => {
+      toast(e.error === 'not-allowed' ? 'Allow the microphone to speak words'
+        : e.error === 'network' ? 'Voice needs an internet connection' : 'Didn’t catch that, try again');
+    };
+    rec.onend = () => { rec = null; idle(); };
+    try { rec.start(); mic.classList.add('on'); mic.textContent = 'Listening…'; }
+    catch { rec = null; toast('Voice couldn’t start'); }
   };
 }
 
@@ -315,7 +387,7 @@ function viewQuiz() {
   const modes = [
     ['flash', 'Flashcards', 'See the word, recall the meaning', 1],
     ['mcq', 'Multiple choice', 'Pick the right meaning', 2],
-    ['sent', 'Use it in a sentence', 'Write one, get AI feedback', 1],
+    ['sent', 'Use it in a sentence', 'Write one, get feedback from Quill', 1],
   ];
   $('#main').innerHTML = `
     <section class="pad">
@@ -416,9 +488,9 @@ function qSent(c, box) {
       $('#res').innerHTML = `<div class="verdict ${v}"><div class="vt">${{ correct: 'Nailed it', almost: 'Close', wrong: 'Not quite' }[v]}</div><p>${esc(r.feedback)}</p>${r.meaning ? `<p><b>Meaning:</b> ${esc(r.meaning)}</p>` : ''}${r.better ? `<p class="ex">${esc(r.better)}</p>` : ''}</div>`;
       finish();
     } catch (e) {
-      const why = e.code === 'nopw' ? 'Add your password in Settings to switch on AI feedback.'
+      const why = e.code === 'nopw' ? 'Add your password in Settings to switch on Quill.'
         : e.code === 401 ? 'That password didn’t match — check Settings.'
-        : 'The AI checker hit a problem' + (e.detail ? ' (' + e.detail + ')' : ' — it may be offline') + '.';
+        : 'Quill hit a problem' + (e.detail ? ' (' + e.detail + ')' : ' — it may be offline') + '.';
       $('#res').innerHTML = `<div class="verdict"><p>${esc(why)} Mark it yourself:</p></div>`;
       $('#act').innerHTML = '<button class="btn ghost" id="m0">Not sure</button><button class="btn" id="m1">Used it right</button>';
       $('#m0').onclick = () => { record(c.it, 'wrong'); next(); };
@@ -490,7 +562,7 @@ function settingsSheet() {
     <div class="sh-title">Settings</div>
     <label>Password</label>
     <input id="pw" class="line" type="password" placeholder="Your Ventera password" value="${esc(cfg.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <p class="note" id="syncmsg">${esc(syncMsg || (signedIn ? 'Ready to sync.' : 'Needed for cloud sync and AI sentence feedback.'))}</p>
+    <p class="note" id="syncmsg">${esc(syncMsg || (signedIn ? 'Ready to sync.' : 'Needed for cloud sync and Quill, your word helper.'))}</p>
     <div class="row"><button class="btn" id="sn">Save &amp; sync</button></div>
     <label>Your words</label>
     <p class="note">${n} word${n === 1 ? '' : 's'} on this phone. Backup saves them to a file; restore adds words from a backup file without deleting anything.</p>

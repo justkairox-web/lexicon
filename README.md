@@ -6,7 +6,7 @@ Dark, minimal, phone-first: deep wine and indigo halftone sky with gold stars.
 
 - `public/` the app (index.html, service worker, manifest, icons, bundled fonts)
 - `api/dict_sync.py` cloud sync through Upstash Redis
-- `api/dict_check.py` AI sentence checker (Nvidia). It tries your `NVIDIA_MODEL` first, then a short fallback list,
+- `api/dict_check.py` Quill, the AI (Nvidia): sentence checks and word lookups for voice or typed words. It tries your `NVIDIA_MODEL` first, then a short fallback list,
   and the app shows the real error if every model fails.
 
 ## Environment variables (Vercel > Settings > Environment Variables)
