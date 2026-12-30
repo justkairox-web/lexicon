@@ -16,160 +16,125 @@
 <link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <title>Ventera</title>
 <style>
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-var.woff2) format('woff2')}
 :root{
-  --bg:#09090b; --surface:rgba(24,18,26,.70); --line:rgba(238,228,214,.11);
-  --ink:#efe9e1; --dim:#9d9792; --faint:#5f5a5b;
-  --accent:#d8b56d; --accent-ink:#1b1206; --good:#a7cfa6; --bad:#e8847e;
-  --wine:#7a141e; --indigo:#2c2aa0;
-  --serif:'Instrument Serif', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --bg:#09090b; --surface:#141115; --line:#2b2629; --ink:#efe9e1; --dim:#b6b0aa; --faint:#8a8486;
+  --accent:#d8b56d; --gold:#e0bd74; --accent-hi:#e8cb88; --accent-ink:#1b1206; --good:#a7cfa6; --bad:#e8847e;
+  --serif:'Instrument Serif', Georgia, serif;
   --sans:'Manrope', -apple-system, system-ui, 'Segoe UI', sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(95% 40% at 50% -10%, #3a0f16, transparent 72%),var(--bg);background-attachment:fixed}
+body.glow{background:radial-gradient(95% 40% at 50% -10%, #3a0f16, transparent 72%),radial-gradient(80% 40% at 100% 105%, #17154a, transparent 72%),var(--bg);background-attachment:fixed}
 button,input,textarea{font-family:inherit}
-#app{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 20px 8px}
-.brand{font-family:var(--serif);font-size:28px;font-weight:300;letter-spacing:.02em}
-.brand i{color:var(--accent)}
-#gear{background:none;border:0;color:var(--dim);padding:8px;margin-right:-8px;cursor:pointer}
-#gear svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.2}
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px;animation:in .25s ease}
-@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-#tabs{display:flex;border-top:1px solid var(--line);padding:2px 8px calc(env(safe-area-inset-bottom) + 2px);background:var(--bg)}
-#tabs button{flex:1;background:none;border:0;color:var(--dim);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:14px 0 10px;cursor:pointer}
-#tabs button::after{content:'';display:block;width:14px;height:1px;background:transparent;margin:7px auto 0}
-#tabs button.on{color:var(--ink)}
-#tabs button.on::after{background:var(--accent)}
-.inquiz #tabs{display:none}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+#app{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:34px;line-height:1}
+.brand .mark{height:25px;width:auto;fill:var(--ink);flex:none}
+#gear{width:44px;height:44px;margin-right:-10px;background:none;border:0;color:var(--dim);font-size:22px}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;animation:in .2s ease}
+main>*{flex-shrink:0}
+@keyframes in{from{opacity:0}to{opacity:1}}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:10px 20px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}
+#tabs button{min-height:48px;background:none;border:0;color:var(--dim);font-size:14px}
+#tabs button.on{color:var(--ink);font-weight:600}
+#tabs .add{min-height:52px;border-radius:999px;border:1px solid var(--accent);color:var(--accent-hi);font-size:15px;font-weight:600}
+#tabs .add.fill{background:var(--gold);border-color:var(--gold);color:var(--accent-ink)}
+.noheader header,.notabs #tabs{display:none}
 
-.pad{padding:4px 20px 0}
-.meta{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:14px 0 8px}
-.meta.gap{margin-top:36px}
-.line{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:300;padding:12px 0;outline:none;border-radius:0;resize:none;-webkit-appearance:none;appearance:none}
-.line:focus{border-color:var(--accent)}
-.line::placeholder{color:var(--faint)}
-.serif{font-family:var(--serif)}
-.big{font-size:36px;padding:8px 0 12px}
-label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:18px 0 0}
-.chips{display:flex;gap:8px;margin-top:14px}
-.chips button{background:none;border:1px solid var(--line);color:var(--dim);font-size:12px;letter-spacing:.06em;padding:7px 14px;border-radius:999px;cursor:pointer}
-.chips button.on{color:var(--ink);border-color:var(--accent)}
-
-/* the "notebook margin" down the left of every list */
-.list{list-style:none;margin:16px 0 0 24px;padding:0 20px 0 18px;border-left:1px solid rgba(205,184,146,.22)}
-.list li{padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.list .w{font-family:var(--serif);font-size:25px;line-height:1.15;word-break:break-word}
-.list .m{font-size:13px;color:var(--dim);margin-top:5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.list .m.none{color:var(--faint);font-style:italic}
-.list li.empty{color:var(--dim);border:0;cursor:default;line-height:1.7;padding-top:20px}
-.list.tight{margin-left:0}
-
-.btn{font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:15px 22px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#0d0d0f;cursor:pointer;font-weight:400}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn.danger{color:var(--bad)}
-.btn.wide{width:100%;margin-top:24px}
-.voice{display:flex;gap:12px;margin-top:14px}
-.voice .btn{flex:1;padding:13px 10px}
-#mic.on{border-color:var(--accent);color:var(--accent)}
-#qnote:empty{display:none}
-.btn:disabled{opacity:.5}
-.row{display:flex;gap:12px;margin-top:24px}
+.page{flex:1 0 auto;display:flex;flex-direction:column;gap:14px;padding:16px 20px 20px}
+.title{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.15}
+.grow{flex:1}
+.text{background:none;border:0;color:var(--dim);font-size:14px;min-height:44px;min-width:44px;padding:0 4px}
+.text.gold{color:var(--accent-hi);font-weight:600}
+.text.under{color:var(--ink);text-decoration:underline}
+.sub{font-size:14px;line-height:1.55;color:var(--dim)}
+.note{font-size:14px;line-height:1.6;color:var(--dim);margin:0}
+.note:empty{display:none}
+.btn{min-height:56px;border:0;border-radius:999px;background:var(--gold);color:var(--accent-ink);font-size:16px;font-weight:600;padding:0 22px;width:100%}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.ghost.danger{color:var(--bad)}
+.row{display:flex;gap:12px}
 .row .btn{flex:1}
-.link{background:none;border:0;color:var(--dim);font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;padding:6px 0}
-.note{font-size:13px;line-height:1.6;color:var(--dim);margin:14px 0 0}
 
-.mode{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px;color:var(--ink);cursor:pointer}
-.mode .t{display:block;font-family:var(--serif);font-size:26px}
-.mode .d{display:block;font-size:13px;color:var(--dim);margin-top:4px}
-.mode:disabled{opacity:.4;cursor:default}
+.field{width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;line-height:1.5;resize:none;-webkit-appearance:none;appearance:none}
+.field:focus{outline:none;border-color:var(--accent)}
+.field::placeholder{color:var(--faint)}
+.field.serif{font-family:var(--serif);font-size:32px;line-height:1.2}
+label{display:block;font-size:13px;color:var(--dim);margin:4px 0 -8px}
 
-.qtop{display:flex;align-items:center;gap:14px;padding:6px 20px}
-.prog{flex:1;height:1px;background:var(--line)}
-.prog i{display:block;height:1px;background:var(--accent);transition:width .3s}
-.cnt{font-size:12px;color:var(--dim);letter-spacing:.1em}
-.qbody{padding:18px 20px}
-.card{min-height:240px;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:28px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
-.card.sm{min-height:140px;cursor:default}
-.cw{font-family:var(--serif);font-size:46px;line-height:1.1;word-break:break-word}
-.card.sm .cw{font-size:38px}
-.tap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-top:18px}
-.rule{width:28px;height:1px;background:var(--accent);margin:20px 0}
-.cm{font-size:16px;line-height:1.6}
-.cm.dim{color:var(--dim);font-size:14px;margin-top:10px}
-.opts{margin-top:16px;display:flex;flex-direction:column;gap:10px}
-.opt{text-align:left;font-size:15px;font-weight:300;line-height:1.5;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
-.opt.good{border-color:var(--good);color:var(--good)}
-.opt.bad{border-color:var(--bad);color:var(--bad)}
-.verdict{margin-top:18px;border-left:1px solid var(--accent);padding:2px 0 2px 14px}
-.verdict .vt{font-family:var(--serif);font-size:26px}
-.verdict.correct{border-color:var(--good)} .verdict.correct .vt{color:var(--good)}
-.verdict.wrong{border-color:var(--bad)} .verdict.wrong .vt{color:var(--bad)}
-.verdict p{font-size:14px;line-height:1.6;color:var(--dim);margin:6px 0}
-.verdict .ex{color:var(--ink);font-family:var(--serif);font-style:italic;font-size:18px}
-.score{font-family:var(--serif);font-size:88px;font-weight:300;text-align:center;margin-top:56px}
+.need{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid #6a5630;background:#1c160d;font-size:14px;text-align:left}
+.need b{color:var(--accent-hi);font-weight:600;white-space:nowrap}
+.list{list-style:none;margin:0;padding:0 20px 16px}
+.list button{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:14px 0;background:none;border:0;border-bottom:1px solid #221e22}
+.list .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.list .w{font-family:var(--serif);font-size:27px;line-height:1.15;word-break:break-word}
+.list .pos,.pos{font-size:12px;color:var(--accent)}
+.list .m{font-size:14px;line-height:1.5;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list .m.none{color:var(--faint);font-style:italic}
+.list .empty{color:var(--dim);line-height:1.7;padding-top:8px}
+
+.box{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:18px;border:1px solid #4a3d27;background:var(--surface)}
+.box .cw{font-size:44px}
+.box .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:13px;color:var(--dim)}
+.cw{font-family:var(--serif);font-size:52px;line-height:1.1;word-break:break-word}
+.ex{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.35;margin:0}
+.mic-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-height:180px}
+#mic{width:96px;height:96px;border-radius:999px;border:1px solid var(--accent);background:#1c160d;color:var(--accent-hi);display:flex;align-items:center;justify-content:center}
+#mic.on{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(216,181,109,.14)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.mode{min-height:56px;text-align:left;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:16px}
+.qtop{display:flex;align-items:center;gap:14px;padding:16px 20px 0}
+.prog{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.prog i{display:block;height:4px;border-radius:4px;background:var(--accent);transition:width .3s}
+.cnt{font-size:13px;color:var(--dim)}
+.qword{text-align:center;padding:40px 0 16px}
+.opt{min-height:60px;text-align:left;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:none;font-size:15px;line-height:1.5}
+.opt .tag{display:block;font-size:12px;font-weight:600}
+.opt.good{border-color:var(--good);background:#101a12}.opt.good .tag{color:var(--good)}
+.opt.bad{border-color:var(--bad);background:#201012}.opt.bad .tag{color:#f0a29d}
+.opt.off{color:var(--dim)}
+.answer{text-align:center;font-size:17px;line-height:1.6}
+.verdict{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.verdict .vt{font-family:var(--serif);font-size:28px}
+.verdict p{margin:0;font-size:14px;line-height:1.6;color:var(--dim)}
+.verdict p.ex{color:var(--ink);font-size:20px}
+.verdict.correct{border-color:var(--good)}.verdict.correct .vt{color:var(--good)}
+.verdict.wrong{border-color:var(--bad)}.verdict.wrong .vt{color:var(--bad)}
+.score{font-family:var(--serif);font-size:88px;text-align:center;margin-top:56px}
 .score span{color:var(--faint);font-size:40px}
 .center{text-align:center}
 
 .sheet{position:fixed;inset:0;display:none;z-index:10}
 .sheet.open{display:block}
-.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
-.panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#111114;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom) + 24px);max-height:88dvh;overflow:auto;animation:up .22s ease}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;background:#121014;border-top:1px solid #4a3d27;border-radius:18px 18px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 24px);max-height:88dvh;overflow:auto;animation:up .22s ease}
+.panel>*{flex-shrink:0}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-.sh-title{font-family:var(--serif);font-size:26px}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#0d0d0f;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.sh-title{font-family:var(--serif);font-size:28px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;white-space:nowrap}
 #toast.on{opacity:1}
-
-/* ---------- Ventera: wine + indigo halftone sky, gold stars ---------- */
-@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif.woff2) format('woff2')}
-@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-italic.woff2) format('woff2')}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-var.woff2) format('woff2')}
-html{background:var(--bg)}
-body{background:
-  radial-gradient(95% 46% at 50% -10%, rgba(122,20,30,.58), transparent 72%),
-  radial-gradient(75% 42% at 108% 104%, rgba(44,42,160,.42), transparent 72%),
-  radial-gradient(55% 32% at -12% 58%, rgba(96,16,26,.24), transparent 72%),
-  var(--bg);
-  background-attachment:fixed}
-body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0}
-body::before{background-image:radial-gradient(circle at center, rgba(239,233,225,.20) 0 1px, transparent 1.7px);background-size:7px 7px;
-  -webkit-mask-image:radial-gradient(75% 34% at 100% 0%, #000, transparent);mask-image:radial-gradient(75% 34% at 100% 0%, #000, transparent)}
-body::after{background-image:radial-gradient(circle at center, rgba(130,130,255,.24) 0 1px, transparent 1.7px);background-size:7px 7px;
-  -webkit-mask-image:radial-gradient(70% 30% at 0% 100%, #000, transparent);mask-image:radial-gradient(70% 30% at 0% 100%, #000, transparent)}
-#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-#sky use{fill:#d8b56d;opacity:.38}
-#sky .tw{animation:tw 5s ease-in-out infinite}
-#sky .tw.b{animation-delay:-1.7s;animation-duration:6.5s}
-#sky .tw.c{animation-delay:-3.1s;animation-duration:4.2s}
-@keyframes tw{0%,100%{opacity:.2}50%{opacity:.62}}
-@media (prefers-reduced-motion:reduce){#sky .tw{animation:none}}
-#app{position:relative;z-index:1}
-.brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:.005em;line-height:1}
-.brand .mark{height:25px;width:auto;fill:var(--ink);flex:none}
-#tabs{background:rgba(9,9,11,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top-color:rgba(216,181,109,.16)}
-.card,.mode{background:var(--surface);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.card{border-color:rgba(216,181,109,.2)}
-.mode:active,.mode:hover{border-color:rgba(216,181,109,.55)}
-.opt:active{border-color:rgba(216,181,109,.5)}
-.panel{background:rgba(15,12,17,.97);border-top-color:rgba(216,181,109,.24)}
-.list{border-left-color:rgba(216,181,109,.3)}
-.btn{color:var(--accent-ink)}
-.btn:not(.ghost){background:linear-gradient(180deg,#e8cb88,#cfa95a);border-color:#cfa95a}
-.btn.ghost{color:var(--ink)}
-.btn.ghost.danger{color:var(--bad)}
-#toast{color:#09090b}
 </style>
 </head>
 <body>
-<svg id="sky" aria-hidden="true" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><symbol id="st" viewBox="-1 -1 2 2"><path d="M0 -1L.09 -.09L.55 0L.09 .09L0 1L-.09 .09L-.55 0L-.09 -.09Z"/><path transform="rotate(45) scale(.46)" d="M0 -1L.09 -.09L.55 0L.09 .09L0 1L-.09 .09L-.55 0L-.09 -.09Z"/></symbol></defs><use href="#st" class="tw" x="357.0" y="315.0" width="30" height="30"/><use href="#st" class="" x="330.0" y="128.0" width="44" height="44"/><use href="#st" class="tw b" x="341.0" y="251.0" width="22" height="22"/><use href="#st" class="tw c" x="17.0" y="379.0" width="26" height="26"/><use href="#st" class="tw" x="277.0" y="499.0" width="42" height="42"/><use href="#st" class="tw b" x="69.0" y="675.0" width="30" height="30"/><use href="#st" class="tw c" x="188.0" y="26.0" width="16" height="16"/><use href="#st" class="" x="163.0" y="605.0" width="14" height="14"/><use href="#st" class="tw b" x="363.0" y="631.0" width="18" height="18"/></svg>
 <div id="app">
   <header>
     <div class="brand"><svg class="mark" viewBox="0 0 242.5 298.25" aria-hidden="true"><path d="M95.00 110.25 L82.25 123.50 L74.25 130.50 L62.75 139.25 L50.25 147.25 L40.50 152.50 L24.75 159.50 L9.75 164.50 L0.00 167.00 L15.50 171.25 L26.75 175.25 L46.00 184.50 L57.00 191.25 L69.50 200.50 L78.00 208.00 L86.00 216.00 L99.50 232.50 L105.50 241.50 L111.50 252.00 L117.50 264.75 L120.50 272.50 L125.25 288.25 L127.00 297.50 L127.75 298.25 L131.50 278.75 L138.25 258.00 L146.50 240.25 L153.50 228.25 L160.00 219.00 L160.00 218.25 L146.00 209.25 L136.50 201.50 L125.50 190.25 L119.50 182.75 L114.25 175.00 L107.50 162.75 L101.25 147.00 L97.50 131.50 L96.25 122.50 L95.75 110.25 Z M111.00 0.00 L109.50 9.25 L106.50 21.75 L103.25 32.25 L99.25 42.75 L90.50 60.75 L85.25 69.50 L79.50 77.50 L79.50 78.50 L88.00 83.75 L95.50 89.25 L107.00 99.50 L117.75 112.00 L125.50 123.50 L133.25 139.00 L138.25 153.50 L141.50 169.25 L142.50 180.75 L142.50 188.00 L143.00 188.25 L153.00 177.50 L166.50 165.50 L177.25 157.50 L190.00 149.50 L202.00 143.25 L213.00 138.50 L228.50 133.25 L242.50 129.75 L224.25 125.25 L212.75 121.25 L199.75 115.50 L188.75 109.50 L176.50 101.50 L162.00 89.75 L151.50 79.25 L143.25 69.50 L135.25 58.50 L129.25 48.75 L123.25 37.00 L118.25 25.00 L113.25 9.00 L112.00 2.00 Z"/></svg><span>Ventera</span></div>
-    <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button id="gear" aria-label="Settings">···</button>
   </header>
   <main id="main"></main>
   <nav id="tabs">
     <button data-v="words">Words</button>
-    <button data-v="add">Add</button>
+    <button data-v="add" class="add">+ Add</button>
     <button data-v="quiz">Quiz</button>
   </nav>
 </div>
@@ -196,18 +161,18 @@ let cfg = read(LSS, { pw: '' });
 const live = () => items.filter(i => !i.d);
 const commit = () => { write(LS, items); scheduleSync(); };
 
-let view = 'words', filter = 'all', query = '', quiz = null;
+let view = 'words', query = '', quiz = null, pending = '';
 
 /* ---------- words ---------- */
-function addWord(w, m) {
-  w = (w || '').trim(); m = (m || '').trim();
+function addWord(w, m, ex_) {
+  w = (w || '').trim(); m = (m || '').trim(); const e = (ex_ || '').trim();
   if (!w) return 'empty';
   const ex = live().find(i => i.w.toLowerCase() === w.toLowerCase());
   if (ex) {
-    if (m && !ex.m) { ex.m = m; ex.u = now(); commit(); return 'filled'; }
+    if (m && !ex.m) { ex.m = m; if (e) ex.e = e; ex.u = now(); commit(); return 'filled'; }
     return 'dupe';
   }
-  items.push({ id: uid(), w, m, t: now(), u: now(), b: 0, r: 0, x: 0 });
+  items.push({ id: uid(), w, m, e, t: now(), u: now(), b: 0, r: 0, x: 0 });
   commit();
   return 'added';
 }
@@ -223,16 +188,41 @@ function record(it, res) {
 /* ---------- toast + sheet ---------- */
 let tt;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1900); }
-function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); }
-function closeSheet() { $('#sheet').classList.remove('open'); }
+function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); syncBack(); }
+function closeSheet() { $('#sheet').classList.remove('open'); syncBack(); }
 const sheetOpen = () => $('#sheet').classList.contains('open');
 $('#scrim').onclick = closeSheet;
+
+/* ---------- back button ---------- */
+// one history entry stands in for "there is something to go back from"
+let armed = false, skipPop = false;
+const canBack = () => sheetOpen() || !!quiz || view !== 'words';
+function syncBack() {
+  queueMicrotask(() => {
+    if (skipPop) return;
+    if (canBack() && !armed) { history.pushState({ v: 1 }, ''); armed = true; }
+    else if (!canBack() && armed) { armed = false; skipPop = true; history.back(); }
+  });
+}
+addEventListener('popstate', () => {
+  if (skipPop) { skipPop = false; syncBack(); return; }
+  armed = false;
+  if (sheetOpen()) closeSheet();
+  else if (quiz) { quiz = null; render(); }
+  else if (view !== 'words') setView('words');
+  syncBack();
+});
 
 /* ---------- navigation ---------- */
 function setView(v) { stopListening(); quiz = null; view = v; render(); $('#main').scrollTop = 0; }
 function render() {
-  $('#app').classList.toggle('inquiz', !!quiz);
+  syncBack();
+  const app = $('#app');
+  app.classList.toggle('noheader', !!quiz || view !== 'words');
+  app.classList.toggle('notabs', !!quiz || view === 'add');
+  document.body.classList.toggle('glow', !quiz && view === 'quiz');
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('#tabs .add').classList.toggle('fill', view === 'words');
   if (quiz) return renderQuiz();
   ({ words: viewWords, add: viewAdd, quiz: viewQuiz })[view]();
 }
@@ -240,176 +230,227 @@ $$('#tabs button').forEach(b => b.onclick = () => setView(b.dataset.v));
 $('#gear').onclick = settingsSheet;
 
 /* ---------- words view ---------- */
+// stored meanings look like "(noun) main meaning; also: second meaning"
+const short = m => m.replace(/^\s*\([^)]*\)\s*/, '').split(/;\s*also:/i)[0].trim() || m;
+const pos = m => (/^\s*\(([^)]*)\)/.exec(m || '') || [])[1] || '';
+const second = m => ((/;\s*also:\s*(.*)$/i.exec(m || '') || [])[1] || '').trim();
+
 function viewWords() {
-  const L = live(), miss = L.filter(i => !i.m).length;
+  const L = live(), miss = L.filter(i => !i.m).sort((a, b) => b.t - a.t);
   $('#main').innerHTML = `
-    <section class="pad">
-      <div class="meta">${L.length} ${L.length === 1 ? 'word' : 'words'}${miss ? ` · ${miss} without meaning` : ''}</div>
-      <input id="q" class="line" type="search" placeholder="Search words or meanings" value="${esc(query)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <div class="chips">
-        <button data-f="all" class="${filter === 'all' ? 'on' : ''}">All</button>
-        <button data-f="nomean" class="${filter === 'nomean' ? 'on' : ''}">No meaning</button>
-      </div>
-    </section>
+    <div style="display:flex;flex-direction:column;gap:12px;padding:8px 20px">
+      <input id="q" class="field" type="search" aria-label="Search words or meanings" placeholder="Search ${L.length} ${L.length === 1 ? 'word' : 'words'}" value="${esc(query)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+      ${miss.length ? `<button class="need" id="need"><span>${miss.length === 1 ? '1 word needs a meaning' : miss.length + ' words need a meaning'}</span><b>Ask Quill</b></button>` : ''}
+    </div>
     <ul id="list" class="list"></ul>`;
   $('#q').addEventListener('input', e => { query = e.target.value; fillList(); });
-  $$('.chips button').forEach(b => b.onclick = () => { filter = b.dataset.f; viewWords(); });
+  if (miss.length) $('#need').onclick = () => { pending = miss[0].w; setView('add'); };
   fillList();
 }
 
 function fillList() {
   const ul = $('#list'); if (!ul) return;
   const t = query.trim().toLowerCase();
-  let L = live().filter(i => filter === 'all' || !i.m);
+  let L = live();
   if (t) L = L.filter(i => i.w.toLowerCase().includes(t) || (i.m || '').toLowerCase().includes(t));
   L.sort((a, b) => b.t - a.t);
   ul.innerHTML = L.length
-    ? L.map(i => `<li data-id="${i.id}"><div class="w">${esc(i.w)}</div><div class="m${i.m ? '' : ' none'}">${i.m ? esc(i.m) : 'no meaning yet'}</div></li>`).join('')
-    : `<li class="empty">${live().length ? 'No matches.' : 'Nothing here yet.<br>Tap Add to save your first word.'}</li>`;
-  $$('li[data-id]', ul).forEach(li => li.onclick = () => editSheet(li.dataset.id));
+    ? L.map(i => `<li><button data-id="${esc(i.id)}"><span class="head"><span class="w">${esc(i.w)}</span><span class="pos">${esc(pos(i.m))}</span></span><span class="m${i.m ? '' : ' none'}">${i.m ? esc(short(i.m)) : 'no meaning yet'}</span></button></li>`).join('')
+    : `<li class="empty">${live().length ? 'No matches.' : 'Nothing here yet.<br>Tap + Add to save your first word.'}</li>`;
+  $$('[data-id]', ul).forEach(b => b.onclick = () => editSheet(b.dataset.id));
 }
 
 function editSheet(id) {
   const it = items.find(i => i.id === id); if (!it) return;
   openSheet(`
     <div class="sh-title">Edit word</div>
-    <label>Word</label>
-    <input id="ew" class="line serif big" value="${esc(it.w)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <label>Meaning</label>
-    <textarea id="em" class="line" rows="4" placeholder="Meaning (optional)">${esc(it.m)}</textarea>
+    <label for="ew">Word</label>
+    <input id="ew" class="field serif" value="${esc(it.w)}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="em">Meaning</label>
+    <textarea id="em" class="field" rows="4" placeholder="Meaning (optional)">${esc(it.m)}</textarea>
+    <label for="ee">Example sentence</label>
+    <textarea id="ee" class="field" rows="2" placeholder="Optional">${esc(it.e)}</textarea>
     <div class="row"><button class="btn ghost danger" id="del">Delete</button><button class="btn" id="sv">Save</button></div>`);
   let armed = false;
   $('#del').onclick = e => {
     if (!armed) { armed = true; e.target.textContent = 'Tap again'; return; }
     const t = items.find(i => i.id === id); if (t) { t.d = 1; t.u = now(); commit(); }
-    closeSheet(); fillList(); viewWords(); toast('Deleted');
+    closeSheet(); viewWords(); toast('Deleted');
   };
   $('#sv').onclick = () => {
     const w = $('#ew').value.trim(); if (!w) { toast('A word needs a word'); return; }
     const t = items.find(i => i.id === id); if (!t) return;
-    t.w = w; t.m = $('#em').value.trim(); t.u = now(); commit();
+    t.w = w; t.m = $('#em').value.trim(); t.e = $('#ee').value.trim(); t.u = now(); commit();
     closeSheet(); viewWords(); toast('Saved');
   };
 }
 
 /* ---------- add view ---------- */
-function viewAdd() {
-  const recent = live().sort((a, b) => b.t - a.t).slice(0, 5);
-  $('#main').innerHTML = `
-    <section class="pad">
-      <div class="meta">New word</div>
-      <input id="nw" class="line serif big" placeholder="word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <div class="voice">
-        ${Speech ? '<button class="btn ghost" id="mic">Speak word</button>' : ''}
-        <button class="btn ghost" id="ask">Ask Quill</button>
-      </div>
-      <p class="note" id="qnote" aria-live="polite"></p>
-      <textarea id="nm" class="line" rows="4" placeholder="Meaning — optional, you can add it later"></textarea>
-      <button id="save" class="btn wide">Save word</button>
-      ${recent.length ? `<div class="meta gap">Recently added</div>
-      <ul class="list tight">${recent.map(i => `<li style="cursor:default"><div class="w">${esc(i.w)}</div><div class="m${i.m ? '' : ' none'}">${i.m ? esc(i.m) : 'no meaning yet'}</div></li>`).join('')}</ul>` : ''}
-    </section>`;
-  $('#nw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#nm').focus(); } });
-  wireQuill();
-  $('#save').onclick = () => {
-    stopListening();
-    const r = addWord($('#nw').value, $('#nm').value);
-    if (r === 'empty') { toast('Type a word first'); return; }
-    toast({ added: 'Saved', filled: 'Meaning added', dupe: 'Already in your dictionary' }[r]);
-    if (r !== 'dupe') { viewAdd(); $('#nw').focus(); }
-  };
-}
-
-/* ---------- Quill: voice capture + meaning lookup ---------- */
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 function stopListening() { if (rec) { const r = rec; rec = null; r.onresult = r.onerror = r.onend = null; r.abort(); } }
 
-function wireQuill() {
-  const word = $('#nw'), mean = $('#nm'), note = $('#qnote'), askBtn = $('#ask'), mic = $('#mic');
-  let filled = '', turn = 0;                   // filled = the meaning Quill wrote, safe to replace
-  const dropFilled = () => { if (filled && mean.value === filled) mean.value = ''; filled = ''; };
-  word.addEventListener('input', () => { turn++; dropFilled(); note.textContent = ''; askBtn.disabled = false; });
+const MIC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+function viewAdd() {
+  // mode: idle (just the mic), card (Quill's answer), type (editable fields)
+  const d = { w: pending, m: '', e: '', mode: pending || !Speech ? 'type' : 'idle', note: '', busy: false };
+  const first = pending; pending = '';
+  // filling in a saved word: update that entry, even if Quill corrects the spelling
+  const target = first && live().find(i => i.w === first && !i.m);
+  let turn = 0, filled = null;               // filled = what Quill wrote, safe to replace
+
+  function draw() {
+    const known = d.mode === 'card' && live().find(i => i !== target && i.w.toLowerCase() === d.w.toLowerCase() && i.m);
+    $('#main').innerHTML = `
+      <section class="page">
+        <div class="title"><h1>New word</h1><button class="text" id="cancel">Cancel</button></div>
+        ${d.mode === 'card' ? `
+          <div class="box">
+            <div class="title" style="align-items:baseline;gap:12px"><div class="cw">${esc(d.w)}</div><div class="pos">${esc(pos(d.m))}</div></div>
+            <div style="font-size:17px;line-height:1.55">${esc(short(d.m))}</div>
+            ${second(d.m) ? `<div class="sub">Also: ${esc(second(d.m))}</div>` : ''}
+            ${d.e ? `<p class="ex">${esc(d.e)}</p>` : ''}
+            <div class="foot"><span>${known ? 'Already in your dictionary' : 'Found by Quill'}</span><button class="text gold" id="edit">Edit</button></div>
+          </div>` : ''}
+        ${d.mode === 'type' ? `
+          <input id="nw" class="field serif" aria-label="Word" placeholder="word" value="${esc(d.w)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button class="btn ghost" id="ask">Ask Quill</button>
+          <textarea id="nm" class="field" rows="4" aria-label="Meaning" placeholder="Meaning (optional, you can add it later)">${esc(d.m)}</textarea>` : ''}
+        <p class="note center" id="qnote" aria-live="polite">${esc(d.note)}</p>
+        ${Speech ? `
+          <div class="mic-area">
+            <button id="mic" aria-label="Speak a word">${MIC}</button>
+            <div class="sub" id="hint">${d.mode === 'card' ? 'Heard it wrong? Tap to say it again' : 'Tap and say a word'}</div>
+            ${d.mode === 'type' ? '' : '<button class="text under" id="typeit">Type instead</button>'}
+          </div>` : '<div class="grow"></div>'}
+        ${d.mode === 'idle' ? '' : '<button class="btn" id="save">Save word</button>'}
+      </section>`;
+    wire();
+  }
+
+  function wire() {
+    $('#cancel').onclick = () => setView('words');
+    if ($('#edit')) $('#edit').onclick = () => { stopListening(); d.mode = 'type'; d.note = ''; draw(); };
+    if ($('#typeit')) $('#typeit').onclick = () => { stopListening(); turn++; d.busy = false; d.mode = 'type'; d.note = ''; draw(); $('#nw').focus(); };
+    if (d.mode === 'type') {
+      $('#nw').addEventListener('input', e => {
+        turn++; d.w = e.target.value; d.e = ''; d.busy = false; $('#ask').disabled = false;
+        if (filled !== null && $('#nm').value === filled) { $('#nm').value = d.m = ''; }
+        filled = null; $('#qnote').textContent = d.note = '';
+      });
+      $('#nm').addEventListener('input', e => { d.m = e.target.value; });
+      $('#nw').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#nm').focus(); } });
+      $('#ask').disabled = d.busy;
+      $('#ask').onclick = look;
+    }
+    if ($('#save')) $('#save').onclick = () => {
+      stopListening();
+      if (target && d.w.trim()) {
+        Object.assign(target, { w: d.w.trim(), m: d.m.trim(), e: d.e, u: now() }); commit();
+        turn++; setView('words'); toast(d.m.trim() ? 'Meaning added' : 'Saved'); return;
+      }
+      const r = addWord(d.w, d.m, d.e);
+      if (r === 'empty') { toast('Type a word first'); return; }
+      toast({ added: 'Saved', filled: 'Meaning added', dupe: 'Already in your dictionary' }[r]);
+      if (r !== 'dupe') { turn++; setView('words'); }
+    };
+    if ($('#mic')) $('#mic').onclick = listen;
+  }
 
   async function look() {
-    const w = word.value.trim();
+    const w = d.w.trim();
     if (!w) { toast('Type or say a word first'); return; }
-    if (!cfg.pw) { note.textContent = 'Add your password in Settings so Quill can look words up.'; return; }
+    if (!cfg.pw) { d.mode = 'type'; d.note = 'Add your password in Settings (··· on Words) so Quill can look words up.'; draw(); return; }
     const mine = ++turn;
-    const stale = () => mine !== turn || !word.isConnected;
-    askBtn.disabled = true; note.textContent = 'Quill is looking it up…';
+    const stale = () => mine !== turn || view !== 'add' || !!quiz;
+    d.busy = true; d.note = 'Quill is looking it up…';
+    $('#qnote').textContent = d.note; if ($('#ask')) $('#ask').disabled = true;
     try {
       const r = await api('dict_check', { mode: 'lookup', word: w });
       if (stale()) return;
-      if (!r.meaning) { note.textContent = 'Quill doesn’t know that word. Check the spelling.'; }
+      d.busy = false;
+      if (!r.meaning) { d.mode = 'type'; d.note = 'Quill doesn’t know that word. Check the spelling.'; }
       else {
-        if (r.word) word.value = r.word;
-        dropFilled();
         const text = (r.pos ? '(' + r.pos + ') ' : '') + r.meaning;
-        if (!mean.value.trim()) { mean.value = filled = text; note.textContent = (r.example ? 'e.g. ' + r.example + ' ' : '') + 'Check it, then save.'; }
-        else note.textContent = 'Quill says: ' + text + ' (your text was kept)';
+        if (r.word) d.w = r.word;
+        if (!d.m.trim() || d.m === filled) { d.m = filled = text; d.e = r.example || ''; d.mode = 'card'; d.note = ''; }
+        else d.note = 'Quill says: ' + text + ' (your text was kept)';
       }
     } catch (e) {
       if (stale()) return;
-      note.textContent = e.code === 401 ? 'That password didn’t match. Check Settings.'
+      d.busy = false; d.mode = 'type';
+      d.note = e.code === 401 ? 'That password didn’t match. Check Settings.'
         : 'Quill hit a problem' + (e.detail ? ' (' + e.detail + ')' : '') + '. You can still type the meaning.';
     }
-    askBtn.disabled = false;
+    draw();
   }
-  askBtn.onclick = look;
 
-  if (!mic) return;
-  const idle = () => { mic.classList.remove('on'); mic.textContent = 'Speak word'; };
-  mic.onclick = () => {
+  function listen() {
+    const mic = $('#mic'), hint = $('#hint');
+    const idle = () => { mic.classList.remove('on'); hint.textContent = d.mode === 'card' ? 'Heard it wrong? Tap to say it again' : 'Tap and say a word'; };
     if (rec) { stopListening(); idle(); return; }
     rec = new Speech();
     rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
     rec.onresult = e => {
-      if (!word.isConnected) return;
+      if (!mic.isConnected) return;
       const said = e.results[0][0].transcript.trim().replace(/[.?!,]+$/, '').toLowerCase();
       if (!said) return;
-      turn++; dropFilled(); askBtn.disabled = false;
-      word.value = said; look();
+      turn++; d.w = said; d.m = ''; d.e = ''; filled = null; d.note = ''; d.mode = 'type'; draw(); look();
     };
     rec.onerror = e => {
       toast(e.error === 'not-allowed' ? 'Allow the microphone to speak words'
         : e.error === 'network' ? 'Voice needs an internet connection' : 'Didn’t catch that, try again');
     };
     rec.onend = () => { rec = null; idle(); };
-    try { rec.start(); mic.classList.add('on'); mic.textContent = 'Listening…'; }
+    try { rec.start(); mic.classList.add('on'); hint.textContent = 'Listening…'; }
     catch { rec = null; toast('Voice couldn’t start'); }
-  };
+  }
+
+  draw();
+  if (first) look();
 }
 
 /* ---------- quiz menu ---------- */
+const ready = () => live().filter(i => i.m);
+
 function viewQuiz() {
-  const tot = live().length, E = live().filter(i => i.m).length;
-  const modes = [
-    ['flash', 'Flashcards', 'See the word, recall the meaning', 1],
-    ['mcq', 'Multiple choice', 'Pick the right meaning', 2],
-    ['sent', 'Use it in a sentence', 'Write one, get feedback from Quill', 1],
-  ];
+  const tot = live().length, E = ready().length, n = Math.min(10, E);
+  const modes = [['flash', 'Flashcards', 1], ['mcq', 'Multiple choice', 2], ['sent', 'Use it in a sentence', 1]];
   $('#main').innerHTML = `
-    <section class="pad">
-      <div class="meta">${E} of ${tot} words ready to quiz</div>
-      ${modes.map(([k, t, d, n]) => `<button class="mode" data-m="${k}" ${E < n ? 'disabled' : ''}><span class="t">${t}</span><span class="d">${d}</span></button>`).join('')}
-      ${!tot ? '<p class="note">Add a few words first.</p>' : (E < tot ? '<p class="note">Words without a meaning stay out of quizzes until you add one.</p>' : '')}
+    <section class="page">
+      <h1>Practice</h1>
+      <div class="box" style="gap:12px">
+        <div style="font-family:var(--serif);font-size:30px;line-height:1.2">Today’s round</div>
+        <div class="sub">${E ? `${n} ${n === 1 ? 'word' : 'words'}, weakest first. Mixed question types.` : 'Add a word with a meaning to start.'}</div>
+        <button class="btn" data-m="mix" ${E ? '' : 'disabled'}>Start</button>
+      </div>
+      <div class="note" style="padding-top:10px;font-size:13px">Or pick one type</div>
+      ${modes.map(([k, t, min]) => `<button class="mode" data-m="${k}" ${E < min ? 'disabled' : ''}>${t}</button>`).join('')}
+      ${E < tot ? '<p class="note">Words without a meaning stay out until you add one.</p>' : ''}
     </section>`;
-  $$('.mode').forEach(b => b.onclick = () => startQuiz(b.dataset.m));
+  $$('[data-m]', $('#main')).forEach(b => b.onclick = () => startQuiz(b.dataset.m));
 }
 
 function startQuiz(mode) {
-  const pool = live().filter(i => i.m)
+  const pool = ready()
     .map(i => [(i.b || 0) + Math.random() * 3, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 10);
-  quiz = { mode, qs: pool.map(it => ({ it })), i: 0, right: 0, done: false };
-  if (mode === 'mcq') quiz.qs.forEach(q => q.opts = buildOpts(q.it));
+  // a mixed round only asks sentence questions when Quill can mark them
+  const types = ['flash', ...(ready().length > 1 ? ['mcq'] : []), ...(cfg.pw && navigator.onLine ? ['sent'] : [])];
+  const offset = Math.floor(Math.random() * types.length);
+  quiz = { mode, qs: pool.map((it, i) => ({ it, type: mode === 'mix' ? types[(i + offset) % types.length] : mode })), i: 0, right: 0, done: false };
+  quiz.qs.forEach(q => { if (q.type === 'mcq') q.opts = buildOpts(q.it); });
   render();
 }
 
+// options drop the part of speech and second meaning, which would give the answer away
 function buildOpts(it) {
-  const norm = s => s.trim().toLowerCase();
-  const others = shuffle(live().filter(i => i.m && i.id !== it.id && norm(i.m) !== norm(it.m)));
-  return shuffle([{ t: it.m, ok: true }, ...others.slice(0, 3).map(o => ({ t: o.m, ok: false }))]);
+  const norm = m => short(m).toLowerCase();
+  const seen = new Set([norm(it.m)]);
+  const others = shuffle(ready().filter(i => i.id !== it.id))
+    .sort((a, b) => (pos(b.m) === pos(it.m)) - (pos(a.m) === pos(it.m)))
+    .filter(i => !seen.has(norm(i.m)) && seen.add(norm(i.m)));
+  return shuffle([{ t: short(it.m), ok: true }, ...others.slice(0, 3).map(o => ({ t: short(o.m), ok: false }))]);
 }
 
 function renderQuiz() {
@@ -417,24 +458,25 @@ function renderQuiz() {
   if (q.done) return renderResult();
   const cur = q.qs[q.i];
   $('#main').innerHTML = `
-    <div class="qtop"><button class="link" id="qx">Close</button><div class="prog"><i style="width:${(q.i / q.qs.length) * 100}%"></i></div><span class="cnt">${q.i + 1}/${q.qs.length}</span></div>
-    <section class="qbody" id="qb"></section>`;
+    <div class="qtop"><button class="text" id="qx">Close</button><div class="prog"><i style="width:${(q.i / q.qs.length) * 100}%"></i></div><span class="cnt">${q.i + 1} of ${q.qs.length}</span></div>
+    <section class="page" id="qb"></section>`;
   $('#qx').onclick = () => { quiz = null; render(); };
-  ({ flash: qFlash, mcq: qMcq, sent: qSent })[q.mode](cur, $('#qb'));
+  $('#main').scrollTop = 0;
+  ({ flash: qFlash, mcq: qMcq, sent: qSent })[cur.type](cur, $('#qb'));
 }
 
 function next() { quiz.i++; if (quiz.i >= quiz.qs.length) quiz.done = true; renderQuiz(); }
 const isLast = () => quiz.i + 1 >= quiz.qs.length;
+const nextLabel = () => isLast() ? 'Finish' : 'Next';
+const word = c => `<div class="qword"><div class="cw">${esc(c.it.w)}</div></div>`;
+const example = c => c.it.e ? `<p class="ex center">${esc(c.it.e)}</p>` : '';
 
 function qFlash(c, box) {
   const show = rev => {
-    box.innerHTML = `
-      <div class="card" id="card" style="${rev ? 'cursor:default' : ''}">
-        <div class="cw">${esc(c.it.w)}</div>
-        ${rev ? `<div class="rule"></div><div class="cm">${esc(c.it.m)}</div>` : '<div class="tap">tap to reveal</div>'}
-      </div>
-      ${rev ? '<div class="row"><button class="btn ghost" id="no">Missed</button><button class="btn" id="yes">Knew it</button></div>' : ''}`;
-    if (!rev) $('#card').onclick = () => show(true);
+    box.innerHTML = word(c) + (rev
+      ? `<div class="answer">${esc(c.it.m)}</div>${example(c)}<div class="grow"></div><div class="row"><button class="btn ghost" id="no">Missed</button><button class="btn" id="yes">Knew it</button></div>`
+      : '<div class="sub center">Say the meaning to yourself, then check</div><div class="grow"></div><button class="btn" id="rev">Show meaning</button>');
+    if (!rev) $('#rev').onclick = () => show(true);
     else {
       $('#no').onclick = () => { record(c.it, 'wrong'); next(); };
       $('#yes').onclick = () => { record(c.it, 'right'); quiz.right++; next(); };
@@ -444,35 +486,36 @@ function qFlash(c, box) {
 }
 
 function qMcq(c, box) {
-  box.innerHTML = `
-    <div class="card" style="cursor:default"><div class="cw">${esc(c.it.w)}</div><div class="tap">choose the meaning</div></div>
-    <div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>
-    <div id="nx"></div>`;
+  box.style.gap = '12px';
+  box.innerHTML = word(c) +
+    c.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('') +
+    '<div id="nx" style="flex:1 0 auto;display:flex;flex-direction:column;gap:12px"></div>';
   let locked = false;
   $$('.opt', box).forEach(b => b.onclick = () => {
     if (locked) return; locked = true;
     const o = c.opts[+b.dataset.i];
-    $$('.opt', box).forEach((x, i) => { if (c.opts[i].ok) x.classList.add('good'); });
-    if (!o.ok) b.classList.add('bad');
+    $$('.opt', box).forEach((x, i) => {
+      const tag = c.opts[i].ok ? ['good', '✓ Correct answer'] : x === b ? ['bad', '✕ Your pick'] : null;
+      if (!tag) { x.classList.add('off'); return; }
+      x.classList.add(tag[0]);
+      x.insertAdjacentHTML('afterbegin', `<span class="tag">${tag[1]}</span>`);
+    });
     record(c.it, o.ok ? 'right' : 'wrong'); if (o.ok) quiz.right++;
-    $('#nx').innerHTML = `<button class="btn wide" id="go">${isLast() ? 'Finish' : 'Next'}</button>`;
+    $('#nx').innerHTML = `${example(c)}<div class="grow"></div><button class="btn" id="go">${nextLabel()}</button>`;
     $('#go').onclick = next;
   });
 }
 
 function qSent(c, box) {
-  box.innerHTML = `
-    <div class="card sm">
-      <div class="cw">${esc(c.it.w)}</div>
-      <button class="link" id="peek" style="margin-top:12px">peek at meaning</button>
-      <div class="cm dim" id="pk" hidden>${esc(c.it.m)}</div>
-    </div>
-    <textarea id="sent" class="line" rows="4" placeholder="Use it in a sentence…" style="margin-top:14px"></textarea>
+  box.innerHTML = word(c) + `
+    <div class="center" style="margin-top:-14px"><button class="text" id="peek">Peek at meaning</button><div class="sub" id="pk" hidden>${esc(c.it.m)}</div></div>
+    <textarea id="sent" class="field" rows="4" aria-label="Your sentence" placeholder="Use it in a sentence…"></textarea>
     <div id="res"></div>
+    <div class="grow"></div>
     <div id="act" class="row"><button class="btn ghost" id="skip">Skip</button><button class="btn" id="chk">Check</button></div>`;
   $('#peek').onclick = () => { $('#pk').hidden = false; $('#peek').hidden = true; };
   $('#skip').onclick = next;
-  const finish = () => { $('#act').innerHTML = `<button class="btn wide" style="margin-top:0" id="go">${isLast() ? 'Finish' : 'Next'}</button>`; $('#go').onclick = next; };
+  const finish = () => { $('#act').innerHTML = `<button class="btn" id="go">${nextLabel()}</button>`; $('#go').onclick = next; };
 
   $('#chk').onclick = async () => {
     const s = $('#sent').value.trim();
@@ -481,16 +524,18 @@ function qSent(c, box) {
     try {
       if (!cfg.pw) { const e = new Error('nopw'); e.code = 'nopw'; throw e; }
       const r = await api('dict_check', { word: c.it.w, meaning: c.it.m, sentence: s });
+      if (!b.isConnected) return;
       const v = ['correct', 'almost', 'wrong'].includes(r.verdict) ? r.verdict : 'almost';
       record(c.it, v === 'correct' ? 'right' : v === 'wrong' ? 'wrong' : 'close');
       if (v === 'correct') quiz.right++;
       $('#sent').readOnly = true;
-      $('#res').innerHTML = `<div class="verdict ${v}"><div class="vt">${{ correct: 'Nailed it', almost: 'Close', wrong: 'Not quite' }[v]}</div><p>${esc(r.feedback)}</p>${r.meaning ? `<p><b>Meaning:</b> ${esc(r.meaning)}</p>` : ''}${r.better ? `<p class="ex">${esc(r.better)}</p>` : ''}</div>`;
+      $('#res').innerHTML = `<div class="verdict ${v}"><div class="vt">${{ correct: '✓ Nailed it', almost: 'Close', wrong: '✕ Not quite' }[v]}</div><p>${esc(r.feedback)}</p>${r.meaning ? `<p><b>Meaning:</b> ${esc(r.meaning)}</p>` : ''}${r.better ? `<p class="ex">${esc(r.better)}</p>` : ''}</div>`;
       finish();
     } catch (e) {
+      if (!b.isConnected) return;
       const why = e.code === 'nopw' ? 'Add your password in Settings to switch on Quill.'
-        : e.code === 401 ? 'That password didn’t match — check Settings.'
-        : 'Quill hit a problem' + (e.detail ? ' (' + e.detail + ')' : ' — it may be offline') + '.';
+        : e.code === 401 ? 'That password didn’t match. Check Settings.'
+        : 'Quill hit a problem' + (e.detail ? ' (' + e.detail + ')' : ', it may be offline') + '.';
       $('#res').innerHTML = `<div class="verdict"><p>${esc(why)} Mark it yourself:</p></div>`;
       $('#act').innerHTML = '<button class="btn ghost" id="m0">Not sure</button><button class="btn" id="m1">Used it right</button>';
       $('#m0').onclick = () => { record(c.it, 'wrong'); next(); };
@@ -503,9 +548,10 @@ function renderResult() {
   const q = quiz, n = q.qs.length;
   const msg = q.right === n ? 'Clean sweep.' : q.right >= n * 0.6 ? 'Solid. The misses will come back sooner.' : 'Those will keep showing up until they stick.';
   $('#main').innerHTML = `
-    <section class="qbody center">
+    <section class="page center">
       <div class="score">${q.right}<span>/${n}</span></div>
       <p class="note">${msg}</p>
+      <div class="grow"></div>
       <div class="row"><button class="btn ghost" id="done">Done</button><button class="btn" id="again">Go again</button></div>
     </section>`;
   $('#done').onclick = () => { quiz = null; view = 'quiz'; render(); };
@@ -560,8 +606,8 @@ function settingsSheet() {
   const n = live().length;
   openSheet(`
     <div class="sh-title">Settings</div>
-    <label>Password</label>
-    <input id="pw" class="line" type="password" placeholder="Your Ventera password" value="${esc(cfg.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="pw">Password</label>
+    <input id="pw" class="field" type="password" placeholder="Your Ventera password" value="${esc(cfg.pw)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="note" id="syncmsg">${esc(syncMsg || (signedIn ? 'Ready to sync.' : 'Needed for cloud sync and Quill, your word helper.'))}</p>
     <div class="row"><button class="btn" id="sn">Save &amp; sync</button></div>
     <label>Your words</label>
