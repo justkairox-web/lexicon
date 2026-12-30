@@ -43,6 +43,7 @@ def clean(raw):
             "b": int(i.get("b") or 0),
             "r": int(i.get("r") or 0),
             "x": int(i.get("x") or 0),
+            **({"e": str(i["e"])[:500]} if i.get("e") else {}),
             **({"d": 1} if i.get("d") else {}),
         })
     return out[:MAX_ITEMS]
