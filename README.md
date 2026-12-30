@@ -2,7 +2,7 @@
 
 A personal dictionary PWA (the repo is still called `lexicon`): add words (with or without meanings),
 quiz yourself with flashcards, multiple choice, or write-a-sentence with AI feedback.
-Dark, minimal, phone-first: deep wine and indigo halftone sky with gold stars.
+Dark, minimal, phone-first: wine glow and gold accents.
 
 - `public/` the app (index.html, service worker, manifest, icons, bundled fonts)
 - `api/dict_sync.py` cloud sync through Upstash Redis
